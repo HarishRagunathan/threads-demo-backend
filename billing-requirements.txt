@@ -1,0 +1,588 @@
+
+PAGE 1
+TEXTILE SOFTWARE DEMO – UPDATED REQUIREMENTS 
+Enhancements, Modi fi cations & New Feature Requirements 
+POINT OF SALE (POS) – UPDATED REQUIREMENTS 
+1. Remove Overview Page 
+Remove the Overview page from the billing section. 
+When opening the software, the Point of Sale (POS) page should open directly. 
+The POS page should be the default landing page. 
+2. QR Code Scanning & Product Table 
+Provide an option to scan QR Codes or Product Codes. 
+Once a product is scanned, it should automatically appear in the product table below. 
+The product table should contain the following columns: 
+1.   S.No. 
+2.   QR Code 
+3.   Product Name 
+4.   Meter 
+5.   Quantity 
+6.   Price 
+7.   Discount 
+8.   GST (%) 
+9.   Total Amount 
+Column Requirements: 
+The Meter column should display a value only for blouse products. 
+For all other products, display a dash (-) in the Meter column. 
+The Discount column should be empty by default and display a dash (-). 
+GST percentage should be added automatically based on the product's applicable GST
+rate. 
+The Total Amount should be calculated correctly based on the product price, quantity,
+discount and GST. 
+3. Bill Information 
+The   fi rst box at the top should display the current bill information. 
+The following details are mandatory: 
+Bill Number 
+PAGE 2
+Exact Date 
+Exact Time 
+These details should be updated automatically for every new bill. 
+4. Customer Details 
+Provide a customer search bar in the Customer Details section. 
+When entering a customer's mobile number, their existing details should be fetched
+automatically. 
+Customer information should be   fi lled in automatically. 
+5. Bill Park / Hold 
+The Bill Park feature should allow users to temporarily hold an ongoing bill and continue it
+later. 
+Hold Bill Process: 
+1.   Add a button to park or hold the current bill. 
+2.   When clicking the button, ask for the Customer Name. 
+3.   The user must enter the Customer Name before saving the bill. 
+4.   After entering the name, save the bill in the Bill Park section. 
+5.   Display the parked bill with the Customer Name and Bill Amount. 
+Retrieve Parked Bill Process: 
+1.   Display all parked bills in the Bill Park section. 
+2.   When clicking on a Customer Name, retrieve that customer's parked bill. 
+3.   Restore the exact previous billing page with all details. 
+4.   All scanned products, quantities, meter values, prices, discounts and GST details must
+remain exactly as they were when the bill was parked. 
+5.   Allow the user to continue billing from where they stopped. 
+Important:   No billing details should be lost when a bill is parked and retrieved. 
+PRINT & CONFIRM BILL : 
+When clicking the Print button on the Point of Sale page, the Print & Con fi rm Bill window
+should open. 
+1. Bill Details 
+Display the following information: 
+Bill Number:   Automatically fetch the current bill number from the POS page. 
+PAGE 3
+Bill Date:   Automatically fetch the same date as the current bill. 
+Return Bill Number:   Display a dash (-) by default. 
+Allow the user to enter a Return Bill Number manually when required. 
+2. Billing Amount Calculation 
+Display the following billing details in this order: 
+1.   Total Amount 
+2.   GST 
+3.   Discount 
+4.   Round Off 
+5.   Grand Total 
+Important Calculation Requirements: 
+A. Total Amount 
+Display the total amount of all scanned products. 
+B. GST Calculation 
+Calculate GST separately for each product based on its applicable GST percentage. 
+Add the GST amounts of all products. 
+Display the combined GST amount in the GST section. 
+GST must be added before applying the   fi nal discount. 
+C. Discount 
+Provide an editable Discount Percentage   fi eld. 
+The user should enter the discount percentage. 
+Automatically calculate the discount amount based on the GST-inclusive amount. 
+Deduct the discount from the amount after adding GST. 
+D. Round Off 
+Provide an option to adjust the   fi nal bill amount. 
+Allow the user to manually enter the Round Off adjustment. 
+Example: If the bill amount is   ₹ 2,567, the user should be able to adjust it to   ₹ 2,560. 
+Automatically update the   fi nal amount after applying the adjustment. 
+E. Grand Total 
+Display the   fi nal payable amount after GST, Discount and Round Off adjustments. 
+Automatically recalculate the Grand Total whenever any amount is changed. 
+3. Payment Type 
+Provide a Payment Type selection option. 
+Allow the user to select the applicable payment method. 
+PAGE 4
+4. Bill Action Buttons 
+Provide the following buttons at the bottom of the con fi rmation window: 
+Cancel Bill 
+Cancel the current billing process. 
+Edit Bill 
+Allow the user to go back and modify the current bill. 
+View Bill 
+Allow the user to preview the bill before printing. 
+Con fi rm & Print 
+Con fi rm the bill and proceed with printing. 
+SALES BILL FORMAT (INVOICE DESIGN) 
+The printed Sales Bill should follow the provided sample invoice design. 
+1. Shop Details 
+Display the following details at the top of the printed bill: 
+Shop Name 
+Shop Logo 
+Shop Address 
+Contact Number 
+2. Bill Information 
+Display: 
+Bill Number 
+Bill Date 
+Both details must match the current bill information. 
+3. Customer Details 
+Display: 
+PAGE 5
+Customer Name 
+Customer Mobile Number 
+Customer details must match the information entered in the POS billing section. 
+4. Product Details 
+Display all scanned products in the printed bill. 
+The product table should contain: 
+S.No. 
+Item Description 
+Size 
+Quantity 
+Rate 
+Amount 
+All product details must match the Print & Con fi rm Bill section exactly. 
+5. Bill Summary 
+Display: 
+Amount 
+GST 
+Total Amount 
+All amounts must match the   fi nal calculated values in the Print & Con fi rm Bill section. 
+6. Important Requirements 
+The printed invoice must display the exact details entered in the POS billing section. 
+Bill Number and Bill Date must be the same as the con fi rmed bill. 
+Customer Name and Mobile Number must match the selected customer. 
+All product names, sizes, quantities, rates and amounts must be displayed correctly. 
+The printed bill amount, GST and Grand Total must match the con fi rmed billing details. 
+Do not change or recalculate the values differently during printing. 
+UPI DYNAMIC QR PAYMENT & INVOICE : 
+The UPI Sales Bill should follow the provided sample invoice design. 
+1. UPI Payment Mode 
+PAGE 6
+When the customer selects UPI as the Payment Type, the printed bill should display the
+UPI payment section. 
+The invoice design should remain the same as the provided sample. 
+2. Dynamic QR Code 
+Generate a Dynamic QR Code automatically for every UPI transaction. 
+The QR Code must contain the exact Grand Total amount of the current bill. 
+Display the Dynamic QR Code on the printed invoice. 
+When the customer scans the QR Code using any supported UPI application, the exact
+bill amount should appear automatically. 
+3. Customer Payment Process 
+1.   Customer scans the QR Code. 
+2.   The exact bill amount should appear in the UPI application. 
+3.   Customer enters their UPI PIN in their own UPI application to authorize the payment. 
+4.   Customer completes the transaction. 
+Security:   The UPI PIN must only be entered by the customer in their UPI application. The POS
+software must never request or store the customer's UPI PIN. 
+4. Payment Details on Invoice 
+The UPI invoice should display: 
+Payment Mode: UPI 
+Dynamic QR Code 
+UPI Payment Details 
+Transaction ID 
+Paid Amount 
+5. Important Requirements 
+The QR Code must be dynamically generated for each bill. 
+The QR amount must exactly match the Grand Total. 
+Do not use a   fi xed QR Code with a manually entered amount. 
+Display the correct transaction details after successful payment. 
+The invoice design should remain consistent with the attached sample. 
+Note:   This UPI invoice format should be displayed only when UPI is selected as the Payment
+Type. 
+SIDEBAR MENU COLLAPSE : 
+PAGE 7
+When clicking the Company Logo / Sidebar Toggle Icon, the sidebar should collapse. 
+After collapsing, only the menu icons should be visible. 
+All menu names and text labels should be hidden. 
+The main content area should automatically expand to use the available screen space. 
+When clicking the icon again, the sidebar should expand and display both icons and menu
+names. 
+Important:   When collapsed, only the icons should be displayed, as shown in the attached
+reference image. 
+SALES & INVOICES PAGE : 
+1. Bill Date 
+The Bill Date should update automatically every day based on the current system date. 
+The user must not be allowed to manually change or edit the Bill Date. 
+The date should always display the current day's date automatically. 
+The date should change automatically when a new day starts. 
+2. Search Option 
+Provide a search bar to search invoices using: 
+Bill Number 
+Customer Name 
+Customer Mobile Number 
+3. Invoice List 
+Display the following columns: 
+1.   S.No. 
+2.   Bill Number 
+3.   Date & Time 
+4.   Customer Name 
+5.   Items 
+6.   Bill Amount ( ₹ ) 
+7.   Actions 
+4. Actions 
+View: View the selected invoice. 
+PAGE 8
+Print: Print the selected invoice. 
+5. Important Requirements 
+Bill Date must update automatically every day. 
+Manual date editing must not be allowed. 
+Search must work using Bill Number, Customer Name or Mobile Number. 
+View and Print actions must work for each invoice. 
+INVOICE VIEW & DUPLICATE BILL 
+When clicking the View (Eye) button in the Sales & Invoices page, a Bill Preview window should
+open. 
+1. Bill Preview Window 
+Display the following details: 
+Invoice Number at the top. 
+Customer Name 
+Customer Mobile Number 
+Bill Date 
+Bill Time 
+2. Product Details 
+Display the exact details from the selected invoice. 
+The product table should contain: 
+S.No. 
+Product Name 
+Quantity 
+Price ( ₹ ) 
+Total ( ₹ ) 
+Also display: 
+Subtotal 
+Grand Total 
+Important:   All details and amounts must exactly match the original saved invoice. Do not
+change any information. 
+PAGE 9
+3. Action Buttons 
+Provide the following three buttons: 
+A. Print Bill 
+Print the complete original invoice. 
+The printed bill must include all shop details, customer details, product details, GST,
+discount, payment details and   fi nal amount, wherever applicable. 
+The complete bill should be printed in the original invoice format. 
+B. Copy Bill 
+Provide an option to generate and print a duplicate copy of the original bill. 
+The duplicate bill must contain the exact same details and amounts as the original
+invoice. 
+Do not create a new transaction or change the original bill. 
+C. View Full Bill 
+Open the complete invoice in full view. 
+Display all original bill details, including shop information, customer details, product list,
+GST, discount, payment details and Grand Total, wherever applicable. 
+4. Important Requirements 
+The View button should open the Bill Preview window. 
+Print Bill should print the complete invoice. 
+Copy Bill should generate a duplicate copy of the original invoice. 
+View Full Bill should display the complete invoice. 
+All three actions must use the original saved invoice data. 
+No original invoice details should be modi fi ed. 
+5. Purpose 
+This feature is mainly required when a customer loses their original bill. 
+The shop should be able to retrieve the original invoice and provide a duplicate bill whenever
+required. 
+SALES RETURN PAGE : 
+The Sales Return page should allow customers to return purchased products and generate a
+Return Bill. 
+PAGE 10
+1. Original Bill Details 
+The   fi rst box should contain the Original Bill Details. 
+Provide an input   fi eld to enter the Original Bill Number. 
+Provide a Search button. 
+When entering the Bill Number, automatically fetch the original bill details. 
+Display all products from the original bill in the product table. 
+Display the original Bill Amount. 
+Date & Time Requirements: 
+The Bill Date and Time must be fetched automatically 
+The user must not be allowed to edit the Date or Time. 
+The current system date and time should be used for the Return Bill. 
+Manual date and time changes must not be allowed. 
+2. Customer Details 
+The second box should contain Customer Details. 
+Provide a Mobile Number search   fi eld by default. 
+Allow the user to enter the customer's mobile number. 
+After entering the mobile number, automatically fetch the existing customer details. 
+Display the following details: 
+Customer Name 
+Mobile Number 
+Area / Town 
+Customer ID 
+3. Return Summary 
+Provide two return options: 
+A. Full Return 
+When selecting Full Return, automatically select all products from the original bill. 
+All eligible products should be included in the return. 
+B. Partial Return 
+When selecting Partial Return, allow the user to select individual products using
+checkboxes. 
+Allow the user to return only the selected products. 
+Provide an editable Return Quantity   fi eld for each selected product. 
+Return Reason: 
+Provide a Return Reason dropdown. 
+Allow the user to select the reason for returning the products. 
+PAGE 11
+4. Product Return Table 
+Display the following columns: 
+1.   Checkbox 
+2.   S.No. 
+3.   QR Code / Product Code 
+4.   Product Name 
+5.   Meter 
+6.   Return Quantity 
+7.   Price / Meter ( ₹ ) 
+8.   Discount (%) 
+9.   GST (%) 
+10.   Return Amount ( ₹ ) 
+Important Requirements: 
+Automatically display the products from the original bill when an Original Bill Number is
+entered. 
+Allow changes only to the Return Quantity. 
+Do not allow changes to the original product details. 
+Calculate the Return Amount automatically based on the selected return quantity. 
+Update the Total Return Quantity and Total Return Amount automatically. 
+5. Return Without Original Bill 
+Provide an alternative return process for customers who do not have their original bill. 
+Allow the user to scan the Product QR Code or Product Code directly. 
+Do not make the Original Bill Number mandatory for this process. 
+Automatically add the scanned products to the return table. 
+Display the scanned product details. 
+Allow the user to edit only the Return Quantity. 
+Calculate the Return Amount automatically. 
+Allow the user to select the Return Reason. 
+6. Return Bill Generation 
+Provide the following buttons: 
+View Original Bill 
+Display the original invoice when an original Bill Number is available. 
+Generate Return Bill 
+Generate the Return Bill using the selected products and return quantities. 
+Automatically generate a unique Return Bill Number. 
+Use the current system date and time. 
+PAGE 12
+Display the   fi nal Return Amount. 
+7. Important Requirements 
+Support both Full Return and Partial Return. 
+Support returns with and without an Original Bill Number. 
+Original bill details must not be modi fi ed. 
+Date and Time must not be manually editable. 
+Return Quantity must be editable. 
+All return amounts must be calculated automatically. 
+Prevent returning quantities greater than the original purchased quantity. 
+Save all Return Bill details for future reference. 
+PRINT & CONFIRM RETURN BILL : 
+When clicking the   Generate Return Bill   button on the Sales Return page, a Print & Con fi rm
+Return Bill window should open. 
+1. Return Bill Details 
+Display the following details: 
+Return Bill Number:   Automatically generate a unique Return Bill Number. 
+Return Date:   Automatically display the current system date. 
+The user must not be allowed to edit the Return Bill Number or Return Date. 
+2. Return Amount Details 
+Display the following information: 
+1.   Return Amount 
+2.   Discount 
+3.   GST 
+4.   Round Off 
+5.   Return Total 
+Calculation Requirements: 
+Display the total price of the selected return products. 
+Calculate the applicable discount automatically. 
+Calculate GST based on the returned products and their applicable GST rates. 
+Display the combined GST amount. 
+Provide a Round Off adjustment option. 
+PAGE 13
+Calculate the   fi nal Return Total automatically. 
+All amounts must match the selected return products and quantities. 
+3. Action Buttons 
+Provide the following three buttons: 
+A. Edit Return Bill 
+Allow the user to edit the return details before con fi rmation. 
+Allow corrections to the return quantities and applicable return amounts. 
+Update all calculations automatically after editing. 
+B. Preview 
+Display the complete Return Bill before printing. 
+Show all relevant customer, product and return amount details. 
+Allow the user to verify the details before con fi rmation. 
+C. Con fi rm & Print 
+Con fi rm the Return Bill. 
+Save the Return Bill details. 
+Print the complete Return Bill. 
+Generate and display the   fi nal Return Bill Number. 
+4. Important Requirements 
+Return Bill Number must be generated automatically. 
+Return Date must always use the current system date. 
+Return Bill details must match the selected products in the Sales Return page. 
+Edit Return Bill must allow changes before con fi rmation. 
+Preview must show the complete Return Bill. 
+Con fi rm & Print must save and print the   fi nal Return Bill. 
+Do not modify the original Sales Invoice. 
+Return Bill – Format : 
+The Return Bill must follow the uploaded reference image exactly. 
+Required Details 
+1.   Return Bill Title 
+2.   Return Bill Number – Automatically generated. 
+3.   Return Date and Time – Automatically generated using the system date and time. 
+4.   Customer Name 
+PAGE 14
+5.   Customer Mobile Number 
+Product Details Table 
+Display the following columns: 
+1.   S.No. 
+2.   Item Description 
+3.   Size 
+4.   Quantity 
+5.   Rate ( ₹ ) 
+6.   Amount ( ₹ ) 
+Return Amount Summary 
+Display only these three rows: 
+1.   Amount 
+2.   GST 
+3.   Total Amount 
+Important Requirements 
+Follow the uploaded Return Bill reference image layout and design. 
+Display only the products actually returned. 
+Display the exact returned quantities and amounts. 
+Calculate GST based on the returned products. 
+Display the   fi nal Total Amount. 
+Do not display Payment Mode, UPI ID, QR Code, Transaction ID or other payment details. 
+Do not add unnecessary boxes or additional sections. 
+Maintain the same clean black-and-white printing format. 
+RETURN BILL ADJUSTMENT IN POINT OF SALE 
+1. Purpose 
+Allow customers to use their previously generated Return Bill amount as an adjustment
+against their next purchase. 
+2. How It Should Work 
+1.   When a customer returns products, the system generates a Return Bill with a unique
+Return Bill Number. 
+2.   The Return Bill amount should be saved in the system. 
+PAGE 15
+3.   When the customer visits the shop again to purchase new products, the cashier should
+open the Point of Sale page. 
+4.   Provide an option to enter or search the previous Return Bill Number. 
+5.   When the Return Bill Number is entered, automatically fetch the available Return Bill
+amount. 
+6.   Deduct the Return Bill amount from the new purchase's   fi nal bill amount. 
+7.   Display the Return Bill adjustment separately in the bill summary. 
+8.   Automatically calculate and display the remaining payable amount. 
+3. Example 
+Description   Amount 
+New Purchase Amount   ₹ 2,500 
+Return Bill Adjustment   - ₹ 500 
+Final Payable Amount   ₹ 2,000 
+4. Important Requirements 
+Return Bill Number must be entered in the POS page to use the adjustment. 
+Fetch the Return Bill amount automatically. 
+Deduct the adjustment from the new purchase total. 
+Do not allow the same Return Bill amount to be used more than once. 
+If the Return Bill amount is partially used, save the remaining balance for future
+purchases. 
+Display the adjustment clearly in the   fi nal invoice. 
+Maintain a record linking the original Return Bill and the new Sales Invoice. 
+5. Expected Result 
+The customer can purchase new products and use their previous Return Bill amount to
+reduce the new bill amount without manually entering the adjustment value. 
+CUSTOMERS PAGE : 
+The Customers page should display the complete list of customers added to the software. 
+1. Customer List 
+PAGE 16
+Display all registered customers in a table. 
+Automatically add newly registered customers to this list. 
+Provide an Add Customer button to register new customers. 
+2. Customer Search 
+Provide a search bar to search customers using their Mobile Number. 
+Display matching customer details. 
+3. Customer List Table 
+Display the following columns: 
+1.   S.No. 
+2.   Customer ID 
+3.   Customer Name 
+4.   Mobile Number 
+5.   Visit Count 
+6.   Total Purchase Amount ( ₹ ) 
+4. Add Customer Window 
+When clicking the Add Customer button, an Add Customer popup window should open. 
+Display the following   fi elds: 
+A. Customer ID 
+Automatically generate a unique Customer ID. 
+Provide a refresh option to generate a new ID if required. 
+This   fi eld is mandatory. 
+B. Customer Name 
+Provide an input   fi eld to enter the Customer Name. 
+This   fi eld is mandatory. 
+C. Mobile Number 
+Provide an input   fi eld to enter the Mobile Number. 
+This   fi eld is mandatory. 
+Validate the mobile number before saving. 
+D. Email 
+Provide an input   fi eld to enter the Email Address. 
+This   fi eld is optional. 
+E. Address 
+Provide a text area to enter the Customer Address. 
+PAGE 17
+This   fi eld is mandatory. 
+5. Action Buttons 
+Cancel 
+Close the popup without saving customer details. 
+Save Customer 
+Validate all mandatory   fi elds. 
+Save the customer details in the database. 
+Automatically add the new customer to the Customer List. 
+Display a success message after saving. 
+6. Customer Information 
+Generate a unique Customer ID automatically. 
+Automatically calculate the customer's total number of shop visits. 
+Automatically calculate the customer's total purchase amount. 
+Update customer records whenever a new sales bill is generated. 
+7. Important Requirements 
+All registered customers must appear in the Customer List. 
+Customer details must be searchable by mobile number. 
+Visit Count and Total Purchase Amount must update automatically. 
+Avoid duplicate customer records based on mobile number. 
+Follow the uploaded Add Customer popup reference image layout and design. 
+PRODUCTS – ADJUSTMENT PRODUCT : 
+1. Purpose 
+The Adjustment Product section allows users to add new products to the product list through
+a one-time product setup process. 
+2. Adjustment Product Form 
+Display the following   fi elds: 
+a. QR Code / Product Code 
+Provide an option to scan a product QR Code. 
+Allow manual entry of the QR Code or Product Code. 
+This   fi eld is mandatory. 
+PAGE 18
+b. Product Name 
+Provide an input   fi eld to enter the Product Name. 
+This   fi eld is mandatory. 
+c. Category 
+Provide a dropdown to select the Product Category. 
+This   fi eld is mandatory. 
+d. Unit 
+Provide a dropdown to select the Product Unit. 
+This   fi eld is mandatory. 
+Support units such as Pcs, Kg, Meter, Box and other applicable units. 
+e. Selling Price ( ₹ ) 
+Provide an input   fi eld to enter the Selling Price. 
+This   fi eld is mandatory. 
+f. Discount (%) 
+Provide an input   fi eld to enter the Discount Percentage. 
+This   fi eld is optional. 
+g. GST (%) 
+Provide a dropdown to select the applicable GST Percentage. 
+This   fi eld is mandatory. 
+h. Opening Stock 
+Provide an input   fi eld to enter the initial available stock quantity. 
+This   fi eld is mandatory. 
+3. Action Buttons 
+Cancel 
+Cancel the product entry. 
+Clear the entered details. 
+Add Product 
+Validate all mandatory   fi elds. 
+Save the product details in the database. 
+Add the new product to the product list. 
+Make the product available for QR Code scanning and billing in the Point of Sale page. 
+Display a success message after successfully adding the product. 
+PAGE 19
+4. Important Requirements 
+Product ID / QR Code must be unique. 
+All mandatory   fi elds must be validated. 
+Product details must be saved permanently. 
+Opening Stock must be updated in inventory. 
+GST and Discount details must be used in billing calculations. 
+Products must be available immediately after successful registration. 
+This should be a one-time product setup process. 

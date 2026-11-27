@@ -46,3 +46,35 @@ CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1),data JSON
 CREATE SEQUENCE IF NOT EXISTS invoice_seq;
 CREATE INDEX IF NOT EXISTS documents_date_idx ON documents(created_at);
 CREATE INDEX IF NOT EXISTS stock_product_idx ON stock_movements(product_id);
+
+-- Additive requirements migration; existing transactions remain intact.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS unit TEXT NOT NULL DEFAULT 'Pcs';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK(discount_percent BETWEEN 0 AND 100);
+ALTER TABLE products ADD COLUMN IF NOT EXISTS meter NUMERIC(10,3);
+ALTER TABLE products ADD COLUMN IF NOT EXISTS size TEXT NOT NULL DEFAULT '';
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS customer_code TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS customers_code_idx ON customers(customer_code) WHERE customer_code IS NOT NULL;
+UPDATE customers SET customer_code='CUS-'||lpad(id::text,6,'0') WHERE customer_code IS NULL;
+ALTER TABLE suppliers ADD COLUMN IF NOT EXISTS profile JSONB NOT NULL DEFAULT '{}';
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0;
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS bill_discount NUMERIC(14,2) NOT NULL DEFAULT 0;
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS round_off NUMERIC(14,2) NOT NULL DEFAULT 0;
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS bill_date DATE;
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS due_date DATE;
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS remarks TEXT NOT NULL DEFAULT '';
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS with_gst BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS party_snapshot JSONB;
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS shop_snapshot JSONB;
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS return_credit NUMERIC(14,2) NOT NULL DEFAULT 0;
+ALTER TABLE document_items ADD COLUMN IF NOT EXISTS meter NUMERIC(10,3);
+ALTER TABLE document_items ADD COLUMN IF NOT EXISTS size TEXT NOT NULL DEFAULT '';
+ALTER TABLE document_items ADD COLUMN IF NOT EXISTS unit TEXT NOT NULL DEFAULT 'Pcs';
+CREATE TABLE IF NOT EXISTS bill_reservations(idempotency_key UUID PRIMARY KEY,number TEXT NOT NULL UNIQUE,user_id INTEGER NOT NULL REFERENCES users(id),created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS purchase_drafts(id SERIAL PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),data JSONB NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE SEQUENCE IF NOT EXISTS return_bill_seq;
+CREATE TABLE IF NOT EXISTS return_bills(id SERIAL PRIMARY KEY,number TEXT UNIQUE NOT NULL,document_id INTEGER REFERENCES documents(id),customer_id INTEGER REFERENCES customers(id),customer_snapshot JSONB,items JSONB NOT NULL,subtotal NUMERIC(14,2) NOT NULL,tax NUMERIC(14,2) NOT NULL,total NUMERIC(14,2) NOT NULL CHECK(total>=0),remaining NUMERIC(14,2) NOT NULL CHECK(remaining>=0),round_off NUMERIC(14,2) NOT NULL DEFAULT 0,reason TEXT NOT NULL,user_id INTEGER NOT NULL REFERENCES users(id),idempotency_key UUID UNIQUE NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS return_credit_uses(id SERIAL PRIMARY KEY,return_bill_id INTEGER NOT NULL REFERENCES return_bills(id),document_id INTEGER NOT NULL REFERENCES documents(id),amount NUMERIC(14,2) NOT NULL CHECK(amount>0),UNIQUE(return_bill_id,document_id));
+CREATE TABLE IF NOT EXISTS supplier_entries(id SERIAL PRIMARY KEY,supplier_id INTEGER NOT NULL REFERENCES suppliers(id),kind TEXT NOT NULL CHECK(kind IN ('payment','adjustment')),amount NUMERIC(14,2) NOT NULL,date DATE NOT NULL,method TEXT NOT NULL DEFAULT '',reference TEXT NOT NULL DEFAULT '',remarks TEXT NOT NULL,user_id INTEGER NOT NULL REFERENCES users(id),idempotency_key UUID UNIQUE NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS supplier_files(id SERIAL PRIMARY KEY,supplier_id INTEGER NOT NULL REFERENCES suppliers(id),name TEXT NOT NULL,type TEXT NOT NULL,filename TEXT NOT NULL,mime TEXT NOT NULL,content BYTEA NOT NULL,size INTEGER NOT NULL CHECK(size<=10485760),created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+ALTER TABLE payments DROP CONSTRAINT IF EXISTS payments_method_check;
+ALTER TABLE payments ADD CONSTRAINT payments_method_check CHECK(method IN ('Cash','UPI','Card','Demo gateway','Bank Transfer','GPay','NEFT','Store credit'));

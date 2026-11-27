@@ -4,7 +4,7 @@ import { permitted } from "../middleware/permissions.js";
 export async function balance(db, id) {
   return (
     await db.query(
-      "SELECT d.total-COALESCE((SELECT sum(amount) FROM returns WHERE document_id=d.id),0) net,COALESCE((SELECT sum(CASE WHEN is_refund THEN -amount ELSE amount END) FROM payments WHERE document_id=d.id),0) paid FROM documents d WHERE d.id=$1",
+      "SELECT d.total-d.return_credit-COALESCE((SELECT sum(amount) FROM returns WHERE document_id=d.id),0) net,COALESCE((SELECT sum(CASE WHEN is_refund THEN -amount ELSE amount END) FROM payments WHERE document_id=d.id),0) paid FROM documents d WHERE d.id=$1",
       [id],
     )
   ).rows[0];

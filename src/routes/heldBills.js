@@ -23,6 +23,7 @@ export function register(app) {
         data: z.object({
           items: docSchema.shape.items,
           customer_id: number.nullable().optional(),
+          payments: docSchema.shape.payments, automaticPayment:z.boolean().default(true),cash:z.union([z.string(),z.number()]).default(''),reference:text.default(''),discount_percent:number.max(100).default(0),round_off:z.coerce.number().min(-1000).max(1000).default(0),total:number.default(0),return_bill_number:text.default(''),
         }),
       })
       .parse(req.body);

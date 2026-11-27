@@ -19,12 +19,14 @@ import { register as audit } from "./routes/audit.js";
 import { register as dashboard } from "./routes/dashboard.js";
 import { register as reports } from "./routes/reports.js";
 import { register as backup } from "./routes/backup.js";
+import { register as returnBills } from "./routes/returnBills.js";
+import { register as requirements } from "./routes/requirements.js";
 
 export const app = express();
 const origin = new URL(process.env.FRONTEND_URL || "http://127.0.0.1:5173").origin;
 app.use(helmet());
 app.use(cors({ origin, credentials: true }));
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({ limit: "15mb" }));
 app.use(cookieParser());
 app.use((req, res, next) => {
   if (
@@ -52,6 +54,8 @@ audit(app);
 dashboard(app);
 reports(app);
 backup(app);
+returnBills(app);
+requirements(app);
 app.use("/api", (req, res) =>
   res.status(404).json({ error: "Endpoint not found" }),
 );

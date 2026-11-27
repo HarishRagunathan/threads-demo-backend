@@ -25,6 +25,7 @@ const tables = [
   "shifts",
   "audit_logs",
   "settings",
+      "bill_reservations", "purchase_drafts", "return_bills", "return_credit_uses", "supplier_entries", "supplier_files",
 ];
 if (
   backup.format !== "thread-ledger-demo-v1" ||
@@ -51,19 +52,19 @@ try {
         [table],
       )
     ).rows.map((r) => r.column_name);
-    for (const row of backup.tables[table]) {
+    for (const row of backup.tables[table] || []) {
       const keys = Object.keys(row);
       if (keys.some((k) => !valid.includes(k)))
         throw new Error("Unknown backup column");
       const values = keys.map((k) =>
-        ["data", "detail"].includes(k) ? JSON.stringify(row[k]) : row[k],
+        ["data", "detail", "profile", "items", "party_snapshot", "shop_snapshot", "customer_snapshot"].includes(k) ? JSON.stringify(row[k]) : k==="content" && row[k]?.type==="Buffer" ? Buffer.from(row[k].data) : row[k],
       );
       await db.query(
         `INSERT INTO ${table}(${keys.map((k) => '"' + k + '"')}) VALUES(${keys.map((_, i) => "$" + (i + 1))})`,
         values,
       );
     }
-    if (table !== "settings")
+    if (!["settings","bill_reservations"].includes(table))
       await db.query(
         `SELECT setval(pg_get_serial_sequence($1,'id'),COALESCE((SELECT max(id) FROM ${table}),1),(SELECT count(*)>0 FROM ${table}))`,
         [table],
@@ -72,6 +73,7 @@ try {
   await db.query(
     "SELECT setval('invoice_seq',GREATEST(COALESCE((SELECT max(substring(number from '[0-9]+$')::bigint) FROM documents),0)+1,1),false)",
   );
+  await db.query("SELECT setval('return_bill_seq',GREATEST(COALESCE((SELECT max(substring(number from '[0-9]+$')::bigint) FROM return_bills),0)+1,1),false)");
   await db.query("COMMIT");
   console.log(
     "Backup restored to empty database. Sessions were not restored; sign in again.",

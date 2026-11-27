@@ -13,6 +13,18 @@ import { allowedDocument, balance } from "../services/documents.js";
 import { number, method, text } from "../validation/common.js";
 
 export function register(app) {
+  app.post("/api/bill-reservation", requirePermission("sales"), async (req,res) => {
+    const key = z.string().uuid().parse(req.body.idempotency_key);
+    const result = await transaction(async db => {
+      await db.query("SELECT pg_advisory_xact_lock(hashtext($1))", [key]);
+      const old = (await db.query("SELECT * FROM bill_reservations WHERE idempotency_key=$1 AND user_id=$2", [key,req.user.id])).rows[0];
+      if (old) return old;
+      const settings = (await db.query("SELECT data FROM settings WHERE id=1")).rows[0].data;
+      const seq = (await db.query("SELECT nextval('invoice_seq') n")).rows[0].n;
+      return (await db.query("INSERT INTO bill_reservations(idempotency_key,number,user_id) VALUES($1,$2,$3) RETURNING *", [key,`${settings.invoice_prefix}-S-${String(seq).padStart(5,'0')}`,req.user.id])).rows[0];
+    });
+    res.json(result);
+  });
   app.post("/api/documents", async (req, res) => {
     const b = docSchema.parse(req.body);
     if (!permitted(req.user, b.kind === "sale" ? "sales" : "purchases"))
@@ -76,7 +88,7 @@ export function register(app) {
           fail("Price editing permission required", 403);
         if (i.discount && !permitted(req.user, "discounts"))
           fail("Discount permission required", 403);
-        const rate = settings.gst_enabled ? Number(p.gst_rate) : 0;
+        const rate = b.kind === "purchase" ? (b.with_gst ? Number(i.gst_rate ?? p.gst_rate) : 0) : (settings.gst_enabled ? Number(p.gst_rate) : 0);
         return {
           ...i,
           p,
@@ -85,17 +97,29 @@ export function register(app) {
           ...calculateLine(price, i.quantity, i.discount, rate),
         };
       });
-      const total = money(lines.reduce((sum, i) => sum + cents(i.total), 0));
+      const gross = lines.reduce((sum, i) => sum + cents(i.total), 0);
+      if ((b.discount_percent || b.round_off) && !permitted(req.user, "discounts")) fail("Discount permission required",403);
+      const billDiscount = Math.round(gross*b.discount_percent/100);
+      const total = money(gross-billDiscount+cents(b.round_off));
+      if (total < 0) fail("Grand total cannot be negative");
+      let creditBill, credit = 0;
+      if (b.return_bill_number) {
+        if (b.kind !== "sale") fail("Return credit is for sales only");
+        creditBill = (await db.query("SELECT * FROM return_bills WHERE number=$1 FOR UPDATE", [b.return_bill_number])).rows[0];
+        if (!creditBill || Number(creditBill.remaining)<=0) fail("Return bill has no available credit");
+        if (creditBill.customer_id && creditBill.customer_id !== b.customer_id) fail("Select the customer belonging to this return bill");
+        credit = Math.min(cents(creditBill.remaining),cents(total));
+      }
       const paid = money(
         b.payments.reduce((sum, p) => sum + cents(p.amount), 0),
       );
-      if (paid > total)
+      if (cents(paid) + credit > cents(total))
         fail(
           "Payments exceed invoice total. Record only the amount collected after change.",
         );
       if (
         b.kind === "sale" &&
-        paid < total &&
+        cents(paid) + credit < cents(total) &&
         (!settings.credit_sales || !b.customer_id)
       )
         fail("Select a customer for credit or partial payment");
@@ -118,6 +142,13 @@ export function register(app) {
           ],
         )
       ).rows[0];
+      const reserved = (await db.query("SELECT * FROM bill_reservations WHERE idempotency_key=$1 AND user_id=$2",[b.idempotency_key,req.user.id])).rows[0];
+      const partyRecord = b.kind === "sale" ? (b.customer_id ? (await db.query("SELECT * FROM customers WHERE id=$1",[b.customer_id])).rows[0] : {name:"Walk-in customer"}) : (await db.query("SELECT * FROM suppliers WHERE id=$1",[b.supplier_id])).rows[0];
+      await db.query("UPDATE documents SET number=$2,discount_percent=$3,bill_discount=$4,round_off=$5,bill_date=$6,due_date=$7,remarks=$8,with_gst=$9,party_snapshot=$10,shop_snapshot=$11,return_credit=$12 WHERE id=$1",[doc.id,reserved?.number || doc.number,b.discount_percent,money(billDiscount),b.round_off,b.kind==='purchase' ? b.bill_date || null : null,b.due_date,b.remarks,b.with_gst,partyRecord,settings,money(credit)]);
+      if (credit) {
+        await db.query("UPDATE return_bills SET remaining=remaining-$1 WHERE id=$2",[money(credit),creditBill.id]);
+        await db.query("INSERT INTO return_credit_uses(return_bill_id,document_id,amount) VALUES($1,$2,$3)",[creditBill.id,doc.id,money(credit)]);
+      }
       for (const l of lines) {
         await db.query(
           "INSERT INTO document_items(document_id,product_id,product_name,product_code,hsn,quantity,price,cost,discount,gst_rate,taxable,tax,total) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)",
@@ -137,6 +168,7 @@ export function register(app) {
             l.total,
           ],
         );
+        await db.query("UPDATE document_items SET meter=$1,size=$2,unit=$3 WHERE document_id=$4 AND product_id=$5",[l.p.meter,l.p.size,l.p.unit,doc.id,l.p.id]);
         if (b.kind === "purchase")
           await db.query(
             "UPDATE products SET purchase_price=CASE WHEN stock+$1>0 THEN round((stock*purchase_price+$2)/(stock+$1),2) ELSE purchase_price END,stock=stock+$1 WHERE id=$3",
@@ -164,7 +196,7 @@ export function register(app) {
           [doc.id, p.amount, p.method, p.reference, randomUUID(), req.user.id],
         );
       await audit(db, req.user, "complete", b.kind, doc.id, { total });
-      return doc;
+      return (await db.query("SELECT * FROM documents WHERE id=$1",[doc.id])).rows[0];
     });
     res.json(result);
   });
@@ -176,7 +208,7 @@ export function register(app) {
     res.json(
       (
         await pool.query(
-          "SELECT d.*,COALESCE(c.name,s.name,'Walk-in customer') party,u.name staff,COALESCE((SELECT sum(CASE WHEN is_refund THEN -amount ELSE amount END) FROM payments WHERE document_id=d.id),0) paid,COALESCE((SELECT sum(amount) FROM returns WHERE document_id=d.id),0) returned_amount FROM documents d LEFT JOIN customers c ON c.id=d.customer_id LEFT JOIN suppliers s ON s.id=d.supplier_id JOIN users u ON u.id=d.user_id WHERE d.kind=$1 AND ($2::boolean OR d.user_id=$3) ORDER BY d.id DESC LIMIT 1000",
+          "SELECT d.*,COALESCE(c.name,s.name,'Walk-in customer') party,COALESCE(c.mobile,s.mobile,'') mobile,(SELECT string_agg(product_name,', ') FROM document_items WHERE document_id=d.id) items_summary,(SELECT sum(quantity) FROM document_items WHERE document_id=d.id) quantity,u.name staff,COALESCE((SELECT sum(CASE WHEN is_refund THEN -amount ELSE amount END) FROM payments WHERE document_id=d.id),0) paid,COALESCE((SELECT sum(amount) FROM returns WHERE document_id=d.id),0) returned_amount FROM documents d LEFT JOIN customers c ON c.id=d.customer_id LEFT JOIN suppliers s ON s.id=d.supplier_id JOIN users u ON u.id=d.user_id WHERE d.kind=$1 AND ($2::boolean OR d.user_id=$3) ORDER BY d.id DESC",
           [
             kind,
             req.user.role === "admin" || permitted(req.user, "reports"),
@@ -198,6 +230,9 @@ export function register(app) {
     );
     res.json({
       ...doc,
+      party: doc.party_snapshot?.name || doc.party,
+      mobile: doc.party_snapshot?.mobile || "",
+      upi: process.env.MERCHANT_UPI_ID ? {id:process.env.MERCHANT_UPI_ID,name:process.env.MERCHANT_UPI_NAME || doc.shop_snapshot?.shop_name || "Shop"} : null,
       items: items.rows,
       payments: payments.rows,
       returns: returns.rows,
@@ -273,6 +308,8 @@ export function register(app) {
       ).rows[0];
       if (!doc) fail("Invoice not found", 404);
       if (doc.status === "cancelled") return;
+      const credits = (await db.query("SELECT * FROM return_credit_uses WHERE document_id=$1",[doc.id])).rows;
+      for (const credit of credits) await db.query("UPDATE return_bills SET remaining=remaining+$1 WHERE id=$2",[credit.amount,credit.return_bill_id]);
       const items = (
         await db.query(
           "SELECT * FROM document_items WHERE document_id=$1 ORDER BY product_id",
@@ -384,8 +421,8 @@ export function register(app) {
             : 0;
       if (p.stock + qty < 0) fail("Insufficient stock for purchase return");
       const amount = money(
-        Math.round((cents(i.total) * (i.returned + b.quantity)) / i.quantity) -
-          Math.round((cents(i.total) * i.returned) / i.quantity),
+        Math.round((cents(i.total) * Number(doc.total)/(Number(doc.subtotal)+Number(doc.tax)||1) * (i.returned + b.quantity)) / i.quantity) -
+          Math.round((cents(i.total) * Number(doc.total)/(Number(doc.subtotal)+Number(doc.tax)||1) * i.returned) / i.quantity),
       );
       await db.query(
         "INSERT INTO returns(document_id,item_id,quantity,amount,reason,condition,user_id,idempotency_key) VALUES($1,$2,$3,$4,$5,$6,$7,$8)",

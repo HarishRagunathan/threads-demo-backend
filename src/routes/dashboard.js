@@ -18,6 +18,21 @@ export function register(app) {
         [day, admin, req.user.id],
       )
     ).rows[0];
+    const performance = (await pool.query(`
+      WITH daily AS (
+        SELECT * FROM documents WHERE kind='sale' AND status='completed'
+        AND (created_at AT TIME ZONE 'Asia/Kolkata')::date=$1 AND ($2 OR user_id=$3)
+      ), visitors AS (
+        SELECT DISTINCT customer_id FROM daily WHERE customer_id IS NOT NULL
+      ) SELECT
+        COALESCE((SELECT sum(i.taxable-i.cost*i.quantity) FROM daily d JOIN document_items i ON i.document_id=d.id),0)-COALESCE((SELECT sum(bill_discount-round_off) FROM daily),0) profit,
+        COALESCE((SELECT avg(total) FROM daily),0) average_bill,
+        (SELECT count(*) FROM visitors) + (SELECT count(*) FROM daily WHERE customer_id IS NULL) customers,
+        (SELECT count(*) FROM visitors v WHERE NOT EXISTS(SELECT 1 FROM documents d WHERE d.customer_id=v.customer_id AND d.kind='sale' AND d.status='completed' AND (d.created_at AT TIME ZONE 'Asia/Kolkata')::date<$1)) new_customers,
+        (SELECT count(*) FROM visitors v WHERE EXISTS(SELECT 1 FROM documents d WHERE d.customer_id=v.customer_id AND d.kind='sale' AND d.status='completed' AND (d.created_at AT TIME ZONE 'Asia/Kolkata')::date<$1)) returning_customers,
+        (SELECT count(*) FROM daily WHERE customer_id IS NULL) walk_ins
+    `, [day, admin, req.user.id])).rows[0];
+    Object.assign(summary, performance);
     const low = (
       await pool.query(
         "SELECT id,name,code,stock,min_stock FROM products WHERE active AND stock<=min_stock ORDER BY stock LIMIT 10",
@@ -31,7 +46,7 @@ export function register(app) {
     ).rows;
     const chart = (
       await pool.query(
-        "SELECT (created_at AT TIME ZONE 'Asia/Kolkata')::date AS \"day\",sum(total) total FROM documents WHERE kind='sale' AND status='completed' AND (created_at AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1::date-6 AND $1::date AND ($2 OR user_id=$3) GROUP BY 1 ORDER BY 1",
+        "SELECT days.date_value::date AS \"day\",COALESCE(sum(d.total),0) total FROM generate_series($1::date-6,$1::date,interval '1 day') days(date_value) LEFT JOIN documents d ON (d.created_at AT TIME ZONE 'Asia/Kolkata')::date=days.date_value::date AND d.kind='sale' AND d.status='completed' AND ($2 OR d.user_id=$3) GROUP BY days.date_value ORDER BY days.date_value",
         [day, admin, req.user.id],
       )
     ).rows;

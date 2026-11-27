@@ -29,6 +29,7 @@ export function register(app) {
         "shifts",
         "audit_logs",
         "settings",
+      "bill_reservations", "purchase_drafts", "return_bills", "return_credit_uses", "supplier_entries", "supplier_files",
       ])
         result.tables[table] = (await db.query(`SELECT * FROM ${table}`)).rows;
       return result;
