@@ -3,8 +3,19 @@ import { requirePermission } from "../middleware/permissions.js";
 import { saveProduct } from "../services/products.js";
 import { z } from "zod";
 import { productSchema } from "../validation/products.js";
+import { fail } from "../lib/errors.js";
 
 export function register(app) {
+  app.post(
+    "/api/adjustment-products",
+    requirePermission("sales"),
+    async (req, res) => {
+      const b = productSchema.parse(req.body);
+      if (!b.category_id || !b.barcode || !b.name)
+        fail("Product code, name and category are required");
+      res.json(await transaction((db) => saveProduct(db, b, req.user)));
+    },
+  );
   app.get("/api/products", async (req, res) =>
     res.json(
       (

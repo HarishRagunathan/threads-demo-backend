@@ -20,7 +20,7 @@ try {
         "Priya · Billing",
         "billing",
         await bcrypt.hash(process.env.DEMO_STAFF_PASSWORD, 12),
-        ["sales", "customers", "discounts", "reprint"],
+        ["sales", "customers", "discounts", "reprint", "returns"],
       ],
     );
     await db.query(

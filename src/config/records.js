@@ -14,8 +14,19 @@ export const definitions = {
     permission: "customers",
     schema: z.object({
       name: text.min(1),
-      mobile: z.string().transform(v=>v.replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'')).pipe(z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10 digit mobile number')),
-      customer_code: z.string().regex(/^CUS-[A-Za-z0-9-]+$/).max(80).optional(),
+      mobile: z
+        .string()
+        .transform((v) => v.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, ""))
+        .pipe(
+          z
+            .string()
+            .regex(/^[6-9]\d{9}$/, "Enter a valid 10 digit mobile number"),
+        ),
+      customer_code: z
+        .string()
+        .regex(/^CUS-[A-Za-z0-9-]+$/)
+        .max(80)
+        .optional(),
       email: z.union([z.string().email(), z.literal("")]).default(""),
       address: text.min(1),
       active: z.boolean().default(true),
@@ -30,7 +41,11 @@ export const definitions = {
       email: z.union([z.string().email(), z.literal("")]).default(""),
       address: text.default(""),
       gstin: text.default(""),
-      profile: z.record(z.union([z.string().max(500),z.number().finite(),z.boolean()])).default({}),
+      profile: z
+        .record(
+          z.union([z.string().max(500), z.number().finite(), z.boolean()]),
+        )
+        .default({}),
       active: z.boolean().default(true),
     }),
   },

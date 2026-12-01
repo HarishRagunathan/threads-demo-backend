@@ -25,11 +25,21 @@ const tables = [
   "shifts",
   "audit_logs",
   "settings",
-      "bill_reservations", "purchase_drafts", "return_bills", "return_credit_uses", "supplier_entries", "supplier_files",
+  "bill_reservations",
+  "purchase_drafts",
+  "return_bills",
+  "return_credit_uses",
+  "supplier_entries",
+  "supplier_files",
+  "daily_reports",
 ];
 if (
   backup.format !== "thread-ledger-demo-v1" ||
-  tables.some((t) => !Array.isArray(backup.tables?.[t]))
+  tables.some(
+    (t) => backup.tables?.[t] !== undefined && !Array.isArray(backup.tables[t]),
+  ) ||
+  !Array.isArray(backup.tables?.users) ||
+  !Array.isArray(backup.tables?.documents)
 )
   throw new Error("Unsupported or incomplete backup");
 const pool = new pg.Pool({
@@ -57,14 +67,27 @@ try {
       if (keys.some((k) => !valid.includes(k)))
         throw new Error("Unknown backup column");
       const values = keys.map((k) =>
-        ["data", "detail", "profile", "items", "party_snapshot", "shop_snapshot", "customer_snapshot"].includes(k) ? JSON.stringify(row[k]) : k==="content" && row[k]?.type==="Buffer" ? Buffer.from(row[k].data) : row[k],
+        [
+          "data",
+          "detail",
+          "profile",
+          "items",
+          "party_snapshot",
+          "shop_snapshot",
+          "customer_snapshot",
+          "summary",
+        ].includes(k)
+          ? JSON.stringify(row[k])
+          : k === "content" && row[k]?.type === "Buffer"
+            ? Buffer.from(row[k].data)
+            : row[k],
       );
       await db.query(
         `INSERT INTO ${table}(${keys.map((k) => '"' + k + '"')}) VALUES(${keys.map((_, i) => "$" + (i + 1))})`,
         values,
       );
     }
-    if (!["settings","bill_reservations"].includes(table))
+    if (!["settings", "bill_reservations", "daily_reports"].includes(table))
       await db.query(
         `SELECT setval(pg_get_serial_sequence($1,'id'),COALESCE((SELECT max(id) FROM ${table}),1),(SELECT count(*)>0 FROM ${table}))`,
         [table],
@@ -73,7 +96,9 @@ try {
   await db.query(
     "SELECT setval('invoice_seq',GREATEST(COALESCE((SELECT max(substring(number from '[0-9]+$')::bigint) FROM documents),0)+1,1),false)",
   );
-  await db.query("SELECT setval('return_bill_seq',GREATEST(COALESCE((SELECT max(substring(number from '[0-9]+$')::bigint) FROM return_bills),0)+1,1),false)");
+  await db.query(
+    "SELECT setval('return_bill_seq',GREATEST(COALESCE((SELECT max(substring(number from '[0-9]+$')::bigint) FROM return_bills),0)+1,1),false)",
+  );
   await db.query("COMMIT");
   console.log(
     "Backup restored to empty database. Sessions were not restored; sign in again.",

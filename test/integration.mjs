@@ -8,10 +8,10 @@ const login=await request('/auth/login','POST',{username:process.env.DEMO_ADMIN_
 const products=(await request('/products')).data;
 assert.ok(products.length>=12);const p=products.find(p=>p.code==='PRD-0001');const original=p.stock;
 const suppliers=(await request('/suppliers')).data;const customers=(await request('/customers')).data;
-const purchase=(await request('/documents','POST',{kind:'purchase',supplier_id:suppliers[0].id,reference:'QA client demo purchase',idempotency_key:randomUUID(),items:[{product_id:p.id,quantity:3,price:Number(p.purchase_price),discount:0}],payments:[]})).data;
+const purchase=(await request('/documents','POST',{kind:'purchase',supplier_id:suppliers.find(s=>s.active).id,reference:'QA client demo purchase',idempotency_key:randomUUID(),items:[{product_id:p.id,quantity:3,price:Number(p.purchase_price),discount:0}],payments:[]})).data;
 const stock=async()=>(await request('/products')).data.find(x=>x.id===p.id).stock;
 assert.equal(await stock(),original+3);
-const saleBody={kind:'sale',customer_id:customers[0].id,idempotency_key:randomUUID(),items:[{product_id:p.id,quantity:2,discount:10}],payments:[{amount:100,method:'Cash'},{amount:50,method:'Demo gateway',reference:'SIMULATED-QA'}]};
+const saleBody={kind:'sale',customer_id:customers.find(c=>c.active).id,idempotency_key:randomUUID(),items:[{product_id:p.id,quantity:2,discount:10}],payments:[{amount:100,method:'Cash'},{amount:50,method:'Demo gateway',reference:'SIMULATED-QA'}]};
 const sale=(await request('/documents','POST',saleBody)).data;assert.equal(await stock(),original+1);
 const duplicate=(await request('/documents','POST',saleBody)).data;assert.equal(duplicate.id,sale.id);assert.equal(await stock(),original+1);
 await request('/documents','POST',{...saleBody,idempotency_key:randomUUID(),items:[{product_id:p.id,quantity:999999}]},400);

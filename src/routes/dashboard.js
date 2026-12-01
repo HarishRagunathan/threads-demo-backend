@@ -18,7 +18,9 @@ export function register(app) {
         [day, admin, req.user.id],
       )
     ).rows[0];
-    const performance = (await pool.query(`
+    const performance = (
+      await pool.query(
+        `
       WITH daily AS (
         SELECT * FROM documents WHERE kind='sale' AND status='completed'
         AND (created_at AT TIME ZONE 'Asia/Kolkata')::date=$1 AND ($2 OR user_id=$3)
@@ -31,7 +33,10 @@ export function register(app) {
         (SELECT count(*) FROM visitors v WHERE NOT EXISTS(SELECT 1 FROM documents d WHERE d.customer_id=v.customer_id AND d.kind='sale' AND d.status='completed' AND (d.created_at AT TIME ZONE 'Asia/Kolkata')::date<$1)) new_customers,
         (SELECT count(*) FROM visitors v WHERE EXISTS(SELECT 1 FROM documents d WHERE d.customer_id=v.customer_id AND d.kind='sale' AND d.status='completed' AND (d.created_at AT TIME ZONE 'Asia/Kolkata')::date<$1)) returning_customers,
         (SELECT count(*) FROM daily WHERE customer_id IS NULL) walk_ins
-    `, [day, admin, req.user.id])).rows[0];
+    `,
+        [day, admin, req.user.id],
+      )
+    ).rows[0];
     Object.assign(summary, performance);
     const low = (
       await pool.query(
@@ -63,6 +68,21 @@ export function register(app) {
         )
       ).rows[0].total;
     } else delete summary.purchases;
-    res.json({ summary, low, recent, chart });
+    const final =
+      req.user.role === "admin"
+        ? (
+            await pool.query(
+              "SELECT summary,finalized_at FROM daily_reports WHERE day=$1",
+              [day],
+            )
+          ).rows[0]
+        : null;
+    res.json({
+      summary: final ? { ...summary, ...final.summary } : summary,
+      finalized_at: final?.finalized_at || null,
+      low,
+      recent,
+      chart,
+    });
   });
 }

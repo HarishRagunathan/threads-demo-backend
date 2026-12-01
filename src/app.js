@@ -23,7 +23,8 @@ import { register as returnBills } from "./routes/returnBills.js";
 import { register as requirements } from "./routes/requirements.js";
 
 export const app = express();
-const origin = new URL(process.env.FRONTEND_URL || "http://127.0.0.1:5173").origin;
+const origin = new URL(process.env.FRONTEND_URL || "http://127.0.0.1:5173")
+  .origin;
 app.use(helmet());
 app.use(cors({ origin, credentials: true }));
 app.use(express.json({ limit: "15mb" }));

@@ -28,7 +28,7 @@ export function register(app) {
     ).rows;
     const returns = (
       await pool.query(
-        "SELECT r.*,d.kind,d.number,i.product_name,i.taxable,i.tax,i.quantity original_quantity,i.cost FROM returns r JOIN documents d ON d.id=r.document_id JOIN document_items i ON i.id=r.item_id WHERE (r.created_at AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2",
+        "SELECT r.*,d.kind,d.number,i.product_name,i.taxable,i.tax,i.return_total,i.quantity original_quantity,i.cost FROM returns r JOIN documents d ON d.id=r.document_id JOIN document_items i ON i.id=r.item_id WHERE (r.created_at AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2",
         [from, to],
       )
     ).rows;
@@ -53,9 +53,22 @@ export function register(app) {
     const sales = items.filter((i) => i.kind === "sale"),
       sr = returns.filter((r) => r.kind === "sale");
     const revenue =
-      sales.reduce((s, i) => s + Number(i.taxable), 0) -
+      sales.reduce(
+        (s, i) =>
+          s +
+          (i.return_total == null
+            ? Number(i.taxable)
+            : Number(i.return_total) - Number(i.tax)),
+        0,
+      ) -
       sr.reduce(
-        (s, r) => s + (Number(r.taxable) * r.quantity) / r.original_quantity,
+        (s, r) =>
+          s +
+          ((r.return_total == null
+            ? Number(r.taxable)
+            : Number(r.return_total) - Number(r.tax)) *
+            r.quantity) /
+            r.original_quantity,
         0,
       );
     const cogs =
